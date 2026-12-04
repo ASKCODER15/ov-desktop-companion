@@ -18,9 +18,12 @@
   const canvas = document.getElementById('fish-canvas');
   const ctx = canvas.getContext('2d');
 
-  const W = 204;
-  const H = 196;
+  const W = 220;
+  const H = 214;
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let prefersReducedMotion = Boolean(reducedMotionQuery?.matches);
+  reducedMotionQuery?.addEventListener?.('change', (ev) => { prefersReducedMotion = Boolean(ev.matches); });
   canvas.width = W * DPR;
   canvas.height = H * DPR;
   canvas.style.width = `${W}px`;
@@ -660,6 +663,8 @@
   }
 
   function drawTopOfHeadTimerAndAccessories(cx, cy) {
+    if (st.character === 'none') return;
+    const isPixel = Boolean(!st.customHero && window.OVPixelPets?.isPixelPet(st.character));
     const isMusic = Boolean(st.danceModeEnabled || forceDanceTimer > 0);
     const isWorking = Boolean(st.agentWorking || st.isThinking || forceTaskTimer > 0);
     const isSpeakingNow = Boolean(st.isSpeaking || speakTimer > 0 || (window.auraSound && window.auraSound.isSpeaking && window.auraSound.isSpeaking()));
@@ -673,7 +678,7 @@
     ctx.translate(cx, cy + bob);
 
     // A. HARDWARE STUDIO HEADPHONES (when music/video is playing)
-    if (isMusic) {
+    if (isMusic && !isPixel) {
       const hx = anc.hx * s * st.facing;
       const hy = anc.hy * s;
       const hr = anc.hr * s;
@@ -712,8 +717,8 @@
       ctx.restore();
     }
 
-    // B. INDUSTRIAL TASK DATA SLATE / FIELD MANUAL (when agent or task is working)
-    if (isWorking) {
+    // B. INDUSTRIAL TASK DATA SLATE / FIELD MANUAL (for classic vector robots; pixel pets sit with their own laptop)
+    if (isWorking && !isPixel) {
       const tx = anc.tx * s * st.facing;
       const ty = anc.ty * s + Math.sin(t * 5) * 1.4 * s;
 
@@ -795,7 +800,7 @@
     }
 
     // D. BOTTOM HARDWARE STATUS STRIP (Zero Emojis!)
-    if (isListeningNow || isMusic || isWorking || isSpeakingNow) {
+    if (isListeningNow || isSpeakingNow || (!isPixel && (isMusic || isWorking))) {
       ctx.save();
       const statusText = isListeningNow
         ? 'JARVIS (A+S+D) // LISTENING...'
@@ -856,10 +861,28 @@
 
     ctx.clearRect(0, 0, W, H);
     const cx = W * 0.5;
-    const cy = H * 0.56;
+    const isPixel = Boolean(!st.customHero && window.OVPixelPets?.isPixelPet(st.character));
+    const cy = isPixel ? H * 0.49 : H * 0.47;
 
-    if (st.customHero) {
+    if (st.character === 'none') {
+      // Lightweight Mini-Pill mode: no sprite rendered on canvas
+    } else if (st.customHero) {
       drawCustomHero(cx, cy, st.customHero);
+    } else if (isPixel) {
+      const isWorking = Boolean(st.agentWorking || st.isThinking || forceTaskTimer > 0);
+      const isSpeakingNow = Boolean(st.isSpeaking || speakTimer > 0 || (window.auraSound?.isSpeaking?.()));
+      window.OVPixelPets.drawPet(ctx, st.character, cx, cy, 3.15 * st.scale, {
+        skin: st.skin,
+        working: isWorking,
+        speaking: isSpeakingNow,
+        happy: happyTimer > 0,
+        blink: blinkAmount,
+        facing: st.facing,
+        stretchX: st.stretchX,
+        stretchY: st.stretchY,
+        t,
+        reducedMotion: prefersReducedMotion,
+      });
     } else if (st.character === 'aegis') {
       drawAegis(cx, cy);
     } else if (st.character === 'optix') {
@@ -928,6 +951,10 @@
     st.agentElapsedSec = Number(data.agentElapsedSec) || 0;
     if (typeof data.isSpeaking === 'boolean') st.isSpeaking = data.isSpeaking;
     if (data.speechSnippet !== undefined) st.speechSnippet = data.speechSnippet || '';
+    const expandBtn = document.getElementById('pill-expand');
+    if (expandBtn) expandBtn.setAttribute('aria-expanded', st.hudOpen ? 'true' : 'false');
+    const voiceBtn = document.getElementById('pill-voice');
+    if (voiceBtn) voiceBtn.setAttribute('aria-pressed', (st.isListening || st.isSpeaking) ? 'true' : 'false');
   });
 
   api.onFishReaction((data) => {
@@ -990,11 +1017,18 @@
 
   let dragStart = null;
   let dragged = false;
-  canvas.addEventListener('pointerdown', (e) => {
+  function beginPointerDrag(e) {
     if (e.button === 2) { api.fishContextMenu(); return; }
     if (e.button !== 0) return;
     dragStart = { x: e.screenX, y: e.screenY };
     dragged = false;
+  }
+  canvas.addEventListener('pointerdown', beginPointerDrag);
+  const pillBar = document.getElementById('mini-action-pill');
+  const pillStatus = document.getElementById('pill-status');
+  pillBar?.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    beginPointerDrag(e);
   });
   window.addEventListener('pointermove', (e) => {
     if (!dragStart) return;
@@ -1012,6 +1046,51 @@
   });
   canvas.addEventListener('dblclick', () => api.fishDoubleClicked());
   canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); api.fishContextMenu(); });
+
+  // Floating Mini Action Pill Buttons
+  document.getElementById('pill-chat')?.addEventListener('click', () => {
+    if (pillStatus) pillStatus.textContent = 'Opened OV Chat';
+    api.openHudTab('ai', 'deep');
+  });
+  document.getElementById('pill-voice')?.addEventListener('click', async () => {
+    const btn = document.getElementById('pill-voice');
+    if (st.isSpeaking || speakTimer > 0) {
+      await api.pauseVoice?.();
+      if (pillStatus) pillStatus.textContent = 'Voice paused';
+      return;
+    }
+    btn?.setAttribute('aria-pressed', 'true');
+    if (pillStatus) pillStatus.textContent = 'Listening for voice command';
+    try { await api.listenVoice?.(); } finally {
+      btn?.setAttribute('aria-pressed', st.isListening ? 'true' : 'false');
+    }
+  });
+  document.getElementById('pill-expand')?.addEventListener('click', () => {
+    api.fishClicked();
+  });
+
+  // Feature-detected roving tabindex fallback for toolbar focusgroup
+  if (pillBar && !('focusGroup' in HTMLElement.prototype)) {
+    const items = Array.from(pillBar.querySelectorAll('button'));
+    items.forEach((b, i) => { b.tabIndex = i === 0 ? 0 : -1; });
+    pillBar.addEventListener('focusin', ({ target }) => {
+      if (items.includes(target)) items.forEach((b) => { b.tabIndex = b === target ? 0 : -1; });
+    });
+    pillBar.addEventListener('keydown', (e) => {
+      const idx = items.indexOf(document.activeElement);
+      if (idx === -1) return;
+      const rtl = getComputedStyle(pillBar).direction === 'rtl';
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + (rtl ? -1 : 1) + items.length) % items.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx + (rtl ? 1 : -1) + items.length) % items.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = items.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        items[nextIdx].focus();
+      }
+    });
+  }
 
   requestAnimationFrame(draw);
 })();

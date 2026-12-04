@@ -76,6 +76,7 @@ body[data-theme="kronos"]  { --accent: #ff5500; --accent-soft: #2e160a; --accent
 body[data-theme="aegis"]   { --accent: #ff5500; --accent-soft: #2e160a; --accent-border: #ff5500; --accent-fg: #111215; }
 body[data-theme="optix"]   { --accent: #facc15; --accent-soft: #2b2508; --accent-border: #facc15; --accent-fg: #111215; }
 body[data-theme="orbit"]   { --accent: #00d68f; --accent-soft: #082b20; --accent-border: #00d68f; --accent-fg: #111215; }
+body[data-theme="bsod"]    { --accent: #3b82f6; --accent-soft: #0f213d; --accent-border: #3b82f6; --accent-fg: #ffffff; }
 body[data-theme="custom"]  { --accent-fg: #ffffff; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
@@ -899,6 +900,240 @@ details.disclosure[open] > summary .chev { transform: rotate(90deg); }
 .cb-preview:hover { color: var(--text); }
 .task-edit-input { flex: 1; height: 24px; padding: 0 7px; border-radius: 5px; border: 1.5px solid var(--accent); background: var(--bg-input); color: var(--text); font-size: 12px; outline: none; user-select: text; }
 .task-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+/* ==========================================================================
+   CODEX + STITCH "MINI & PETS" OBSIDIAN LINEAR STUDIO
+   ========================================================================== */
+.codex-studio-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0 6px;
+}
+.codex-head-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.codex-studio-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+.codex-studio-sub {
+  font-size: 11.5px;
+  color: #8e8e93;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.codex-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #1a1a1d;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #e5e1e4;
+}
+.codex-ghost-btn, .codex-chip-btn, .codex-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-block-size: 28px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  background: #1a1a1d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f2f2f7;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.codex-icon-btn { min-inline-size: 28px; padding: 0; color: #a1a1aa; }
+.codex-chip-btn {
+  min-block-size: 24px;
+  padding: 0 9px;
+  font-size: 10px;
+  color: #a1a1aa;
+}
+.codex-chip-btn[aria-pressed="true"] {
+  background: #ffffff;
+  color: #131315;
+  border-color: #ffffff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .codex-ghost-btn, .codex-chip-btn, .codex-icon-btn, .codex-pet-card, .codex-stage-pill-btn {
+    transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, transform 140ms ease-out, scale 140ms ease-out;
+  }
+}
+@media (hover: hover) {
+  .codex-ghost-btn:hover, .codex-chip-btn:hover, .codex-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+  .codex-pet-card:hover {
+    background: #202024;
+    border-color: rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px);
+  }
+}
+.codex-ghost-btn:active, .codex-chip-btn:active, .codex-pet-card:active { scale: 0.98; }
+
+.codex-hero-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 14px 12px;
+  border-radius: 14px;
+  background: #131315;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 172px;
+}
+.codex-stage-canvas {
+  display: block;
+  width: 150px;
+  height: 108px;
+  image-rendering: pixelated;
+}
+.codex-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 5px;
+  border-radius: 9999px;
+  background: #1a1a1d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.codex-stage-pill-btn {
+  min-inline-size: 28px;
+  min-block-size: 26px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: #d4d4d8;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .codex-stage-pill-btn:hover { background: rgba(255, 255, 255, 0.09); color: #ffffff; }
+}
+.codex-stage-sep { width: 1px; height: 13px; background: rgba(255, 255, 255, 0.14); }
+.codex-stage-footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.codex-grid-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+}
+.codex-grid-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f4f4f5;
+}
+.codex-grid-actions { display: flex; align-items: center; gap: 6px; }
+
+.codex-pet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.codex-pet-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 6px;
+  padding: 10px 10px 11px;
+  min-height: 126px;
+  border-radius: 12px;
+  background: #1a1a1d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e5e1e4;
+  text-align: left;
+  cursor: pointer;
+}
+.codex-pet-card.active,
+.codex-pet-card[aria-pressed="true"] {
+  background: #1e2026;
+  border-color: rgba(255, 255, 255, 0.48);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.codex-card-art {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 58px;
+}
+.codex-card-canvas {
+  display: block;
+  width: 76px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+.codex-card-img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+.codex-card-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.codex-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.codex-card-desc {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #8e8e93;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.codex-customize-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.char-strip {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 2px;
+}
+.char-strip::-webkit-scrollbar { display: none; }
+.char-strip .char-chip { flex: 0 0 auto; scroll-snap-align: start; padding: 0 9px; height: 24px; }
 
 /* ==========================================================================
    STUDIO — ARCHIVAL PAPER SPEC CARD, ROBOT AGENT LIBRARY & STUDIO

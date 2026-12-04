@@ -20,11 +20,11 @@ function lerp(a, b, t) {
 class PetPhysics {
   constructor(workArea) {
     this.bounds = workArea || { x: 0, y: 0, width: 1536, height: 864 };
-    this.winW = 204;
-    this.winH = 196;
+    this.winW = 220;
+    this.winH = 214;
 
-    this.character = 'spidey';
-    this.movementArchetype = 'swing'; // 'swing' | 'fly' | 'glide' | 'swim' | 'float'
+    this.character = 'bsod';
+    this.movementArchetype = 'stride'; // 'stride' | 'scout' | 'drone' | 'stay' | 'swing' | 'fly' | 'glide' | 'swim' | 'float'
     this.speedScale = 1.0;
 
     this.x = this.bounds.x + Math.max(180, this.bounds.width - 230);
@@ -234,7 +234,7 @@ class PetPhysics {
         this.acrobatState = 'zipping';
         this.glideState = dy < -18 ? 'grappling' : 'dashing';
       }
-    } else if (this.mode === 'stay') {
+    } else if (this.mode === 'stay' || arch === 'stay') {
       this.vx = lerp(this.vx, (this.anchorX - this.x) * 2.5, dt * 4.5);
       this.vy = lerp(this.vy, (this.anchorY - this.y) * 2.5, dt * 4.5);
       this.acrobatState = 'hanging';

@@ -3,6 +3,63 @@
   const hud = document.getElementById('hud');
 
   const SKIN_CATALOG = {
+    none: [
+      { id: 'obsidian', label: 'Obsidian Pill', color: '#27272a' },
+    ],
+    bit: [
+      { id: 'cobalt', label: 'Terminal Cobalt', color: '#4f7cff' },
+      { id: 'emerald', label: 'Matrix Emerald', color: '#10b981' },
+      { id: 'amber', label: 'Phosphor Amber', color: '#f59e0b' },
+      { id: 'obsidian', label: 'Nightfall Slate', color: '#475569' },
+    ],
+    dewey: [
+      { id: 'azure', label: 'Pure Azure', color: '#1d9bf0' },
+      { id: 'mint', label: 'Glacier Mint', color: '#14b8a6' },
+      { id: 'lavender', label: 'Mist Lavender', color: '#818cf8' },
+      { id: 'amber', label: 'Sunlit Dew', color: '#f59e0b' },
+    ],
+    fireball: [
+      { id: 'ember', label: 'Solar Ember', color: '#ff5500' },
+      { id: 'blueflame', label: 'Plasma Blue', color: '#0ea5e9' },
+      { id: 'solar', label: 'Hyper Gold', color: '#eab308' },
+      { id: 'plasma', label: 'Crimson Flare', color: '#e11d48' },
+    ],
+    hoots: [
+      { id: 'amber', label: 'Autumn Owl', color: '#ea580c' },
+      { id: 'snowy', label: 'Snowy Owl', color: '#cbd5e1' },
+      { id: 'midnight', label: 'Midnight Plum', color: '#7c3aed' },
+      { id: 'forest', label: 'Pine Owl', color: '#65a30d' },
+    ],
+    rocky: [
+      { id: 'sandstone', label: 'Warm Pebble', color: '#a89f91' },
+      { id: 'slate', label: 'Basalt Slate', color: '#64748b' },
+      { id: 'moss', label: 'Moss Stone', color: '#84cc16' },
+      { id: 'obsidian', label: 'Onyx Rock', color: '#3f3f46' },
+    ],
+    seedy: [
+      { id: 'sprout', label: 'Spring Sprout', color: '#84cc16' },
+      { id: 'sakura', label: 'Blossom Bud', color: '#f472b6' },
+      { id: 'golden', label: 'Sun Leaf', color: '#eab308' },
+      { id: 'mint', label: 'Clover Mint', color: '#10b981' },
+    ],
+    stacky: [
+      { id: 'violet', label: 'Dusk Stack', color: '#6d5c8a' },
+      { id: 'midnight', label: 'Night Totem', color: '#334155' },
+      { id: 'teal', label: 'Cyan Stack', color: '#0d9488' },
+      { id: 'amber', label: 'Brass Stack', color: '#b45309' },
+    ],
+    bsod: [
+      { id: 'classic', label: 'Classic BSOD', color: '#0078ff' },
+      { id: 'terminal', label: 'Phosphor Green', color: '#10b981' },
+      { id: 'amber', label: 'Amber CRT', color: '#f59e0b' },
+      { id: 'retro', label: 'Stealth Dark', color: '#27272a' },
+    ],
+    nullsignal: [
+      { id: 'void', label: 'Null Void', color: '#ef4444' },
+      { id: 'crimson', label: 'Red Alert', color: '#dc2626' },
+      { id: 'matrix', label: 'Signal Green', color: '#22c55e' },
+      { id: 'amber', label: 'Carrier Amber', color: '#f59e0b' },
+    ],
     kronos: [
       { id: 'titanium', label: 'Brushed Titanium', color: '#94a3b8' },
       { id: 'obsidian', label: 'Obsidian Slab', color: '#18181b' },
@@ -30,6 +87,16 @@
   };
 
   const COMPANION_META = {
+    none: { slug: 'none', group: 'Pixel', skins: 1, desc: 'The lightweight OV companion — pill dock only.', move: 'PINNED PILL' },
+    bit: { slug: 'bit', group: 'Pixel', skins: 4, desc: 'The original OV terminal-cloud companion.', move: 'ZERO-G FLOAT' },
+    dewey: { slug: 'dewey', group: 'Pixel', skins: 4, desc: 'A calm droplet companion for focused workspace days.', move: 'CALM FLOAT' },
+    fireball: { slug: 'fireball', group: 'Pixel', skins: 4, desc: 'A lively pixel spark for fast shipping sprints.', move: 'PIXEL STRIDE' },
+    hoots: { slug: 'hoots', group: 'Pixel', skins: 4, desc: 'Sharp-eyed owl built for deep debugging sessions.', move: 'NIGHT GLIDE' },
+    rocky: { slug: 'rocky', group: 'Pixel', skins: 4, desc: 'Grounded pebble companion for steady builds.', move: 'STEADY STRIDE' },
+    seedy: { slug: 'seedy', group: 'Pixel', skins: 4, desc: 'Small green shoots for new ideas and prototypes.', move: 'PIXEL STRIDE' },
+    stacky: { slug: 'stacky', group: 'Pixel', skins: 4, desc: 'A balanced stack totem for deep multi-task work.', move: 'PIXEL STRIDE' },
+    bsod: { slug: 'bsod', group: 'Pixel', skins: 4, desc: 'A tiny blue-screen CRT gremlin that types beside you.', move: 'CRT STRIDE' },
+    nullsignal: { slug: 'nullsignal', group: 'Pixel', skins: 4, desc: 'Quiet carrier signal from the obsidian void.', move: 'VOID FLOAT' },
     kronos: { slug: 'kronos', group: 'Robot', skins: 4, desc: 'Interstellar 4-slab articulated monolith robot built for heavy tasks, builds, and terminal execution.', move: '4-SLAB STRIDE' },
     aegis: { slug: 'aegis', group: 'Robot', skins: 4, desc: 'Compact bipedal field-engineering mech with rotary dial telemetry and expressive OLED visor.', move: 'BIPEDAL SERVO' },
     optix: { slug: 'optix', group: 'Robot', skins: 4, desc: 'Tracked binocular research rover built for deep codebase indexing and synthesis.', move: 'OPTICAL SCAN' },
@@ -86,6 +153,10 @@
     selectedBtMacs: new Set(),
     voicePaused: false,
     lastMiniAi: null,
+    miniVisible: true,
+    miniShortcut: 'Alt+Shift+P',
+    stagePreviewWorking: false,
+    customizeOpen: false,
   };
 
   function escapeHtml(str) {
@@ -129,7 +200,12 @@
     const c = ch || state.petCharacter || 'kronos';
     const custom = (state.customHeroes || []).find((h) => h.id === c);
     if (custom) return state.settings.petNames?.[c] || custom.nickname || custom.name || 'Custom Bot';
-    return state.settings.petNames?.[c] || { kronos: 'Kronos', aegis: 'Aegis', optix: 'Optix', orbit: 'Orbit' }[c] || 'Kronos';
+    const defaults = {
+      none: 'None', bit: 'Bit', dewey: 'Dewey', fireball: 'Fireball', hoots: 'Hoots',
+      rocky: 'Rocky', seedy: 'Seedy', stacky: 'Stacky', bsod: 'BSOD', nullsignal: 'Null Signal',
+      kronos: 'Kronos', aegis: 'Aegis', optix: 'Optix', orbit: 'Orbit',
+    };
+    return state.settings.petNames?.[c] || defaults[c] || 'Kronos';
   }
 
   function formatClockTime(ts) {
@@ -223,6 +299,8 @@
     if (data.claudeHooks) state.claudeHooks = data.claudeHooks;
     if (data.hookPort) state.hookPort = data.hookPort;
     if (typeof data.voicePaused === 'boolean') state.voicePaused = data.voicePaused;
+    if (typeof data.miniVisible === 'boolean') state.miniVisible = data.miniVisible;
+    if (data.miniShortcut) state.miniShortcut = data.miniShortcut;
     render();
   }
 
@@ -330,10 +408,46 @@
     if (appsMeta) appsMeta.textContent = state.startAppsCount > 0 ? `${state.startAppsCount} PC Apps + Web` : 'PC Apps + Web';
   }
 
+  function drawPreviewSpriteOnCanvas(canvas, charId, pixelUnit, opts = {}) {
+    if (!canvas) return;
+    const c = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    c.clearRect(0, 0, w, h);
+    if (charId === 'none') {
+      window.OVPixelPets?.drawMiniPillIcon?.(c, w * 0.5, h * 0.5, opts.pillScale || 0.9);
+      return;
+    }
+    if (window.OVPixelPets?.isPixelPet?.(charId)) {
+      const skin = state.settings?.petSkins?.[charId];
+      window.OVPixelPets.drawPet(c, charId, w * 0.5, h * 0.52, pixelUnit, {
+        skin,
+        t: opts.t || 0,
+        working: Boolean(opts.working),
+        blink: opts.blink || 0,
+        facing: 1,
+        reducedMotion: Boolean(opts.reducedMotion),
+      });
+    }
+  }
+
+  function renderCodexGridSprites() {
+    document.querySelectorAll('#codex-pet-grid .codex-card-canvas').forEach((canvas) => {
+      const id = canvas.dataset.petSprite;
+      drawPreviewSpriteOnCanvas(canvas, id, 2.35, { pillScale: 0.78 });
+    });
+  }
+
   function render() {
     const rawChar = state.petCharacter || 'kronos';
     const activeCustom = (state.customHeroes || []).find((h) => h.id === rawChar) || null;
-    const ch = activeCustom ? 'custom' : (['kronos', 'aegis', 'optix', 'orbit'].includes(rawChar) ? rawChar : 'kronos');
+    const themeMap = {
+      bit: 'bsod', dewey: 'bsod', bsod: 'bsod',
+      fireball: 'kronos', rocky: 'kronos', nullsignal: 'kronos', kronos: 'kronos', aegis: 'aegis',
+      hoots: 'optix', optix: 'optix',
+      seedy: 'orbit', stacky: 'orbit', orbit: 'orbit', none: 'orbit',
+    };
+    const ch = activeCustom ? 'custom' : (themeMap[rawChar] || 'kronos');
     document.body.dataset.theme = ch;
     if (activeCustom) {
       document.documentElement.style.setProperty('--accent', safeColor(activeCustom.primaryColor, '#6366f1'));
@@ -362,13 +476,15 @@
         ? `${activeName} · ${state.llm?.activeLabel || 'Local AI'}`
         : `${activeName} · ${activeAgents.length} active`;
 
-    // Sync custom character names across Mini strip & Studio cards
+    // Sync custom character names across Mini strip & Codex Pet Grid
     document.querySelectorAll('.char-chip').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.char === rawChar);
       btn.textContent = getCharName(btn.dataset.char);
     });
-    document.querySelectorAll('.pet-card').forEach((card) => {
-      card.classList.toggle('active', card.dataset.char === rawChar);
+    document.querySelectorAll('#codex-pet-grid .pet-card').forEach((card) => {
+      const isAct = card.dataset.char === rawChar;
+      card.classList.toggle('active', isAct);
+      card.setAttribute('aria-pressed', isAct ? 'true' : 'false');
     });
     document.querySelectorAll('[data-char-label]').forEach((el) => {
       el.textContent = getCharName(el.dataset.charLabel);
@@ -377,32 +493,71 @@
     const renameInp = document.getElementById('rename-input');
     if (document.activeElement !== renameInp) renameInp.value = activeName;
 
+    // Mini & Pets Header + Drawer Controls
+    const shortcutKbd = document.getElementById('studio-shortcut-kbd');
+    if (shortcutKbd) shortcutKbd.textContent = state.miniShortcut || 'Alt+Shift+P';
+    const hideMiniBtn = document.getElementById('btn-hide-mini');
+    if (hideMiniBtn) hideMiniBtn.textContent = state.miniVisible === false ? 'Show mini' : 'Hide mini';
+    const workBtn = document.getElementById('btn-stage-working');
+    if (workBtn) workBtn.setAttribute('aria-pressed', state.stagePreviewWorking ? 'true' : 'false');
+    const custBtn = document.getElementById('btn-toggle-customize');
+    if (custBtn) custBtn.setAttribute('aria-expanded', state.customizeOpen ? 'true' : 'false');
+    document.getElementById('studio-customize-drawer')?.classList.toggle('hidden', !state.customizeOpen);
+
     // Update Mini Companion Bar & Active Companion Showcase
-    const meta = COMPANION_META[ch] || { slug: 'vesper', group: 'Custom', skins: 1, desc: activeCustom?.personality || 'Custom companion created in Companion Studio.', move: activeCustom?.movement || 'Custom' };
-    const artSrc = activeCustom?.artworkDataUrl || `../../docs/posters/pet-${meta.slug}.png`;
+    const meta = COMPANION_META[rawChar] || COMPANION_META[ch] || { slug: 'kronos', group: 'Custom', skins: 1, desc: activeCustom?.personality || 'Custom companion created in Companion Studio.', move: activeCustom?.movement || 'Custom' };
+    const isPixelOrNone = !activeCustom && (rawChar === 'none' || Boolean(window.OVPixelPets?.isPixelPet?.(rawChar)));
+    const artSrc = activeCustom?.artworkDataUrl || `../../docs/posters/pet-${COMPANION_META[meta.slug] && ['kronos', 'aegis', 'optix', 'orbit'].includes(meta.slug) ? meta.slug : 'kronos'}.png`;
+
     const miniImg = document.getElementById('mini-companion-img');
+    const miniCanvas = document.getElementById('mini-companion-canvas');
     const miniName = document.getElementById('mini-companion-name');
     const miniMeta = document.getElementById('mini-companion-meta');
-    if (miniImg) miniImg.src = artSrc;
+    if (isPixelOrNone && miniCanvas) {
+      miniCanvas.classList.remove('hidden');
+      if (miniImg) miniImg.classList.add('hidden');
+      drawPreviewSpriteOnCanvas(miniCanvas, rawChar, 1.65, { pillScale: 0.54 });
+    } else {
+      if (miniCanvas) miniCanvas.classList.add('hidden');
+      if (miniImg) { miniImg.classList.remove('hidden'); miniImg.src = artSrc; }
+    }
     if (miniName) miniName.textContent = activeName;
     if (miniMeta) miniMeta.textContent = `${meta.group} Companion · ${meta.move}`;
 
     const showImg = document.getElementById('studio-showcase-img');
+    const showCanvas = document.getElementById('studio-showcase-canvas');
     const showBadge = document.getElementById('studio-active-badge');
     const showDesc = document.getElementById('studio-active-desc');
     const showMove = document.getElementById('studio-active-move');
-    if (showImg) showImg.src = artSrc;
+    if (isPixelOrNone && showCanvas) {
+      showCanvas.classList.remove('hidden');
+      if (showImg) showImg.classList.add('hidden');
+      drawPreviewSpriteOnCanvas(showCanvas, rawChar, 1.9, { pillScale: 0.65 });
+    } else {
+      if (showCanvas) showCanvas.classList.add('hidden');
+      if (showImg) { showImg.classList.remove('hidden'); showImg.src = artSrc; }
+    }
     if (showBadge) showBadge.textContent = activeCustom ? 'Custom' : `${meta.group} · ${meta.skins} skins`;
     if (showDesc) showDesc.textContent = activeCustom?.personality || meta.desc;
     if (showMove) showMove.textContent = `Movement: ${meta.move}`;
 
-    // Filter Companion Library Grid
-    document.querySelectorAll('[data-lib-filter]').forEach((b) => b.classList.toggle('active', b.dataset.libFilter === state.libFilter));
-    document.querySelectorAll('#lib-grid .pet-card').forEach((card) => {
-      const grp = card.dataset.group || 'hero';
-      const show = state.libFilter === 'all' || state.libFilter === grp;
-      card.classList.toggle('hidden', !show);
-    });
+    // Custom Pets in My pets Grid
+    const customGrid = document.getElementById('codex-custom-grid');
+    if (customGrid) {
+      const customsList = state.customHeroes || [];
+      customGrid.classList.toggle('hidden', customsList.length === 0);
+      customGrid.innerHTML = customsList.map((h) => `
+        <button class="codex-pet-card pet-card ${h.id === rawChar ? 'active' : ''}" data-char="${escapeHtml(h.id)}" type="button" aria-pressed="${h.id === rawChar ? 'true' : 'false'}">
+          <div class="codex-card-art">
+            <span class="custom-hero-dot" style="width:28px;height:28px;border-radius:8px;background:${safeColor(h.primaryColor, '#6366f1')};border:2px solid rgba(255,255,255,0.22)"></span>
+          </div>
+          <div class="codex-card-body">
+            <div class="codex-card-title">${escapeHtml(h.nickname || h.name)}</div>
+            <div class="codex-card-desc">${escapeHtml(h.personality || `${h.movement} companion`)}</div>
+          </div>
+        </button>`).join('');
+    }
+    renderCodexGridSprites();
 
     renderSystemControls();
 
@@ -736,8 +891,8 @@
       }
     }
 
-    const skinList = SKIN_CATALOG[ch] || [];
-    const curSkin = state.settings.petSkins?.[ch] || skinList[0]?.id || '';
+    const skinList = SKIN_CATALOG[rawChar] || [];
+    const curSkin = state.settings.petSkins?.[rawChar] || skinList[0]?.id || '';
     document.getElementById('skin-swatches').innerHTML = skinList.length === 0
       ? `<span class="section-meta">Custom Hero active — customize colors in Hero Creator below.</span>`
       : skinList
@@ -886,14 +1041,46 @@
   document.getElementById('btn-refresh').addEventListener('click', async () => applyFullState(await api.refreshAll()));
   document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-  // Companion Library Filter + Character Switching (All 7 Built-in)
-  document.querySelectorAll('[data-lib-filter]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.libFilter = btn.dataset.libFilter || 'all';
-      render();
-    });
+  // Mini & Pets Studio Controls (Hide Mini, Customize Drawer, Stage Pill, Pet Grid Selection)
+  document.getElementById('btn-hide-mini')?.addEventListener('click', async () => {
+    const res = await api.toggleMiniVisible?.();
+    if (res?.state) applyFullState(res.state);
+    showCommandFeedback(res?.miniVisible ? 'Mini & Pet visible' : `Mini hidden — press ${state.miniShortcut || 'Alt+Shift+P'} to focus`);
   });
-  document.querySelectorAll('.char-chip, .pet-card').forEach((btn) => {
+  document.getElementById('btn-toggle-customize')?.addEventListener('click', () => {
+    state.customizeOpen = !state.customizeOpen;
+    render();
+  });
+  document.getElementById('btn-create-pet')?.addEventListener('click', () => {
+    state.customizeOpen = true;
+    render();
+    const nameInp = document.getElementById('hc-name');
+    nameInp?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    nameInp?.focus();
+  });
+  document.getElementById('btn-refresh-pets')?.addEventListener('click', async () => {
+    applyFullState(await api.refreshAll());
+    showCommandFeedback('Companions refreshed');
+  });
+  document.getElementById('btn-stage-working')?.addEventListener('click', () => {
+    state.stagePreviewWorking = !state.stagePreviewWorking;
+    render();
+  });
+  document.getElementById('stage-btn-chat')?.addEventListener('click', () => switchTab('ai'));
+  document.getElementById('stage-btn-voice')?.addEventListener('click', () => startWhisperDictation());
+  document.getElementById('stage-btn-mini')?.addEventListener('click', () => api.setHudMode('mini', state.activeTab));
+
+  document.getElementById('codex-pet-grid')?.addEventListener('click', async (e) => {
+    const card = e.target.closest('.pet-card[data-char]');
+    if (!card) return;
+    applyFullState(await api.setPetCharacter(card.dataset.char));
+  });
+  document.getElementById('codex-custom-grid')?.addEventListener('click', async (e) => {
+    const card = e.target.closest('.pet-card[data-char]');
+    if (!card) return;
+    applyFullState(await api.setPetCharacter(card.dataset.char));
+  });
+  document.querySelectorAll('.char-chip').forEach((btn) => {
     btn.addEventListener('click', async () => applyFullState(await api.setPetCharacter(btn.dataset.char)));
   });
 
@@ -1612,6 +1799,57 @@
   });
 
   drawHeroCreatorPreview();
+
+  // Live Studio Hero Stage Animator (Lightweight, pauses outside Studio tab)
+  let stageClock = 0;
+  let stageLast = performance.now();
+  const stageRobotImgs = {};
+  ['kronos', 'aegis', 'optix', 'orbit'].forEach((id) => {
+    const img = new Image();
+    img.src = `../../docs/posters/pet-${id}.png`;
+    stageRobotImgs[id] = img;
+  });
+  const reducedMotionQueryHud = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function tickStudioStage(now) {
+    const dt = Math.min(0.05, Math.max(0.008, (now - stageLast) / 1000));
+    stageLast = now;
+    if (state.viewMode === 'deep' && state.activeTab === 'pet') {
+      stageClock += dt;
+      const stageCanvas = document.getElementById('studio-stage-canvas');
+      if (stageCanvas) {
+        const rawChar = state.petCharacter || 'kronos';
+        const hasWorkingAgent = (state.agents || []).some((a) => a.status === 'running' || a.status === 'waiting_approval');
+        const workingPose = Boolean(state.stagePreviewWorking || hasWorkingAgent);
+        const blinkPhase = (stageClock % 3.6) > 3.45 ? 1 : 0;
+        if (rawChar === 'none' || window.OVPixelPets?.isPixelPet?.(rawChar)) {
+          drawPreviewSpriteOnCanvas(stageCanvas, rawChar, 3.6, {
+            t: stageClock,
+            working: workingPose,
+            blink: blinkPhase,
+            pillScale: 1.05,
+            reducedMotion: Boolean(reducedMotionQueryHud?.matches),
+          });
+        } else {
+          const c = stageCanvas.getContext('2d');
+          c.clearRect(0, 0, stageCanvas.width, stageCanvas.height);
+          const custom = (state.customHeroes || []).find((h) => h.id === rawChar);
+          if (custom?.artworkDataUrl) {
+            const img = new Image();
+            img.src = custom.artworkDataUrl;
+            if (img.complete && img.naturalWidth > 0) c.drawImage(img, stageCanvas.width * 0.5 - 38, 12, 76, 76);
+          } else {
+            const im = stageRobotImgs[rawChar] || stageRobotImgs.kronos;
+            if (im?.complete && im.naturalWidth > 0) {
+              const bobY = reducedMotionQueryHud?.matches ? 0 : Math.sin(stageClock * 3) * 2.5;
+              c.drawImage(im, stageCanvas.width * 0.5 - 46, 6 + bobY, 92, 92);
+            }
+          }
+        }
+      }
+    }
+    requestAnimationFrame(tickStudioStage);
+  }
+  requestAnimationFrame(tickStudioStage);
 
   setInterval(renderTimersOnly, 1000);
   api.getInitialState().then((data) => applyFullState(data)).catch(() => {});

@@ -21,7 +21,26 @@
       return { action: 'ask-llm', prompt: text };
     }
 
-    // 1. Robot Agent & Theme Switching (Kronos 4-Slab Monolith, Aegis Field Mech, Optix Research Rover, Orbit Synth Pod!)
+    // 1. Companion & Pixel Pet Switching (9 Pixel Pets + None + 4 Classic Robots!)
+    const pixelMap = {
+      none: ['none', 'lightweight', 'pill only', 'hide pet'],
+      bit: ['bit', 'switch to bit', 'codex'],
+      dewey: ['dewey', 'switch to dewey', 'droplet'],
+      fireball: ['fireball', 'switch to fireball'],
+      hoots: ['hoots', 'switch to hoots', 'owl'],
+      rocky: ['rocky', 'switch to rocky'],
+      seedy: ['seedy', 'switch to seedy', 'sprout'],
+      stacky: ['stacky', 'switch to stacky'],
+      bsod: ['bsod', 'switch to bsod', 'blue screen', 'gremlin'],
+      nullsignal: ['nullsignal', 'null signal', 'switch to null signal', 'switch to null'],
+    };
+    if (isShort) {
+      for (const [id, aliases] of Object.entries(pixelMap)) {
+        if (aliases.includes(lower)) {
+          return { action: 'character', character: id, reply: `Switched companion to ${id === 'nullsignal' ? 'Null Signal' : id.toUpperCase()}.` };
+        }
+      }
+    }
     if (isShort && /^(kronos|monolith|tars|interstellar|heavy\s*bot|switch to kronos|kronos theme|vesper|acrobat|spidey|spider[\s-]*man|spiderman)$/i.test(lower)) {
       return { action: 'character', character: 'kronos', reply: 'Kronos 4-Slab Interstellar Monolith online.' };
     }

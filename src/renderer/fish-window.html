@@ -12,6 +12,7 @@
       overflow: hidden;
       background: transparent;
       cursor: grab;
+      color-scheme: dark;
       font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
     }
     body.dragging { cursor: grabbing; }
@@ -22,52 +23,158 @@
       height: 100%;
       display: block;
     }
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Codex / Stitch Floating Mini Action Pill */
+    .mini-pill-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px 5px;
+      border-radius: 9999px;
+      background: rgba(24, 24, 27, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      cursor: grab;
+    }
+    .pill-btn {
+      min-inline-size: 30px;
+      min-block-size: 28px;
+      padding: 0 7px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #d4d4d8;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .pill-btn svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .pill-btn,
+      .pill-btn svg {
+        transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out, transform 150ms ease-out, scale 140ms ease-out;
+      }
+    }
+    @media (hover: hover) {
+      .pill-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+      }
+    }
+    .pill-btn:active {
+      scale: 0.93;
+    }
+    .pill-btn:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+    .pill-btn[aria-pressed="true"] {
+      background: #ff5500;
+      color: #111215;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .pill-btn[aria-expanded="true"] .chevron-ic {
+      transform: rotate(180deg);
+    }
+    .pill-sep {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
     .fish-badge {
       position: fixed;
-      top: 10px;
-      right: 14px;
+      top: 8px;
+      right: 12px;
       z-index: 4;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       padding: 3px 8px;
-      border-radius: 2px;
-      border: 1.5px solid #050608;
-      background: #f2efe9;
-      color: #101114;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #1a1a1d;
+      color: #f4f4f5;
       font-family: 'Cascadia Mono', Consolas, monospace;
-      font-size: 10.5px;
-      font-weight: 800;
-      box-shadow: 2px 2px 0 #050608;
+      font-size: 10px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
       cursor: pointer;
     }
     .fish-badge.hidden { display: none; }
     .fish-badge.urgent {
-      background: linear-gradient(135deg, #ff6a1a, #f59e0b);
-      animation: pulse 1.5s ease-in-out infinite;
+      background: #ff5500;
+      color: #111215;
     }
     .fish-badge.whatsapp {
-      background: linear-gradient(135deg, #16a34a, #25d366);
+      background: #16a34a;
+      color: #ffffff;
     }
     .dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #fff;
-    }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
+      background: currentColor;
     }
   </style>
 </head>
 <body>
   <canvas id="fish-canvas"></canvas>
+
+  <div id="mini-action-pill" class="mini-pill-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="OV Mini Controls">
+    <button id="pill-chat" type="button" class="pill-btn" aria-label="Open OV Chat" title="Open OV Chat">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+      </svg>
+    </button>
+    <span class="pill-sep" role="separator" aria-orientation="vertical"></span>
+    <button id="pill-voice" type="button" class="pill-btn" aria-pressed="false" aria-label="Voice Assistant" title="Voice Assistant (A+S+D)">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="4" y1="10" x2="4" y2="14" />
+        <line x1="8" y1="7" x2="8" y2="17" />
+        <line x1="12" y1="4" x2="12" y2="20" />
+        <line x1="16" y1="7" x2="16" y2="17" />
+        <line x1="20" y1="10" x2="20" y2="14" />
+      </svg>
+    </button>
+    <span class="pill-sep" role="separator" aria-orientation="vertical"></span>
+    <button id="pill-expand" type="button" class="pill-btn" aria-expanded="false" aria-label="Toggle OV Mini Panel" title="Toggle OV Mini Panel">
+      <svg class="chevron-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </button>
+  </div>
+  <p id="pill-status" class="visually-hidden" role="status"></p>
+
   <button id="fish-badge" class="fish-badge hidden" type="button" title="Click to view agents & notifications">
     <span class="dot"></span>
     <span id="fish-badge-text">1</span>
   </button>
+
   <script src="soundEngine.js"></script>
+  <script src="pixelPets.js"></script>
   <script src="fish-canvas.js"></script>
 </body>
 </html>

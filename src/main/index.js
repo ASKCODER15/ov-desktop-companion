@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, session, clipboard, shell } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, session, clipboard, shell, globalShortcut } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -72,12 +72,12 @@ if (!IS_VERIFY_RENDER) {
   }
 }
 
-const PET_W = 204;
-const PET_H = 196;
+const PET_W = 220;
+const PET_H = 214;
 const MINI_W = 362;
 const MINI_H = 388;
-const DEEP_W = 462;
-const DEEP_H = 618;
+const DEEP_W = 488;
+const DEEP_H = 640;
 const TOAST_W = 400;
 const TOAST_H = 196;
 const TOAST_Q_W = 436;
@@ -88,6 +88,8 @@ let hudWindow = null;
 let toastWindow = null;
 let pickerWindow = null;
 let tray = null;
+let miniVisible = true;
+let activeMiniShortcut = 'Alt+Shift+P';
 
 let physics = null;
 let loopTimer = null;
@@ -340,6 +342,8 @@ function getFullState() {
     activePersona,
     voiceCatalog: VOICE_CATALOG,
     voicePaused: isVoicePaused,
+    miniVisible,
+    miniShortcut: activeMiniShortcut,
   };
   if (IS_VERIFY_RENDER) {
     // Sanitized public-safe demo snapshot for README posters (zero personal Wi-Fi SSIDs, devices, or messages!)
@@ -860,11 +864,27 @@ function closeSpotPicker() {
   }
 }
 
-function ensurePetVisible() {
+function ensurePetVisible(force = false) {
   if (!petWindow || petWindow.isDestroyed()) return;
+  if (!miniVisible && !force) return;
+  miniVisible = true;
   petWindow.setAlwaysOnTop(true, 'screen-saver');
   if (!petWindow.isVisible()) petWindow.showInactive();
   petWindow.moveTop();
+}
+
+function toggleMiniVisible(forceState = null) {
+  miniVisible = typeof forceState === 'boolean' ? forceState : !miniVisible;
+  if (petWindow && !petWindow.isDestroyed()) {
+    if (miniVisible) {
+      ensurePetVisible(true);
+    } else {
+      petWindow.hide();
+    }
+  }
+  broadcastFullState();
+  rebuildTrayMenu();
+  return miniVisible;
 }
 
 function triggerPetReaction(type) {
@@ -1109,12 +1129,19 @@ function buildQuickMenuTemplate() {
   const currentMode = physics ? physics.mode : settings.petMode;
   const currentChar = physics ? physics.character : settings.petCharacter;
   return [
-    { label: 'Open Mini Popover', click: () => openHud('agents', 'mini') },
-    { label: 'Deep Dive Command Center ↗', click: () => openHud('agents', 'deep') },
+    { label: miniVisible ? `Hide Mini & Pet (${activeMiniShortcut})` : `Show & Focus Pet (${activeMiniShortcut})`, click: () => toggleMiniVisible() },
+    { label: 'Open Mini Popover', click: () => { ensurePetVisible(true); openHud('agents', 'mini'); } },
+    { label: 'Mini & Pets Studio ↗', click: () => openHud('pet', 'deep') },
     {
       label: 'Bring Pet to Center',
-      click: () => { ensurePetVisible(); physics.goToCorner('center', false); triggerPetReaction('pet'); },
+      click: () => { ensurePetVisible(true); physics.goToCorner('center', false); triggerPetReaction('pet'); },
     },
+    { type: 'separator' },
+    { label: `${getCharacterDisplayName('bsod')} (Pixel CRT Gremlin)`, type: 'radio', checked: currentChar === 'bsod', click: () => setPetCharacter('bsod') },
+    { label: `${getCharacterDisplayName('bit')} (Terminal Cloud Pixel)`, type: 'radio', checked: currentChar === 'bit', click: () => setPetCharacter('bit') },
+    { label: `${getCharacterDisplayName('dewey')} (Calm Droplet)`, type: 'radio', checked: currentChar === 'dewey', click: () => setPetCharacter('dewey') },
+    { label: `${getCharacterDisplayName('nullsignal')} (Null Signal)`, type: 'radio', checked: currentChar === 'nullsignal', click: () => setPetCharacter('nullsignal') },
+    { label: 'None (Mini Pill Only)', type: 'radio', checked: currentChar === 'none', click: () => setPetCharacter('none') },
     { type: 'separator' },
     { label: `${getCharacterDisplayName('kronos')} (Interstellar 4-Slab Monolith)`, type: 'radio', checked: currentChar === 'kronos', click: () => setPetCharacter('kronos') },
     { label: `${getCharacterDisplayName('aegis')} (Bipedal Field Mech)`, type: 'radio', checked: currentChar === 'aegis', click: () => setPetCharacter('aegis') },
@@ -1674,6 +1701,10 @@ function wireIpc() {
   ipcMain.on('petfish:hud-open-tab', (_, payload) => {
     if (typeof payload === 'string') openHud(payload, 'deep');
     else openHud(payload?.tab || 'agents', payload?.mode || 'deep');
+  });
+  ipcMain.handle('petfish:toggle-mini-visible', (_, forceState) => {
+    const visible = toggleMiniVisible(typeof forceState === 'boolean' ? forceState : null);
+    return { ok: true, miniVisible: visible, state: getFullState() };
   });
   ipcMain.on('petfish:toast-close', () => hideToast());
 
@@ -2243,6 +2274,16 @@ async function runRenderSelfTest() {
       const liveBuf = (await hudWindow.webContents.capturePage()).toPNG();
       fs.writeFileSync(path.join(postersDir, 'ov-live-agents.png'), liveBuf);
 
+      // 6. Capture Codex-inspired Mini & Pets Studio (BSOD active on laptop!) + Pixel Pet Overlay
+      setPetCharacter('bsod', false, false);
+      triggerPetReaction('task');
+      setHudViewMode('deep', 'pet');
+      await new Promise((r) => setTimeout(r, 480));
+      const miniPetsStudioBuf = (await hudWindow.webContents.capturePage()).toPNG();
+      fs.writeFileSync(path.join(postersDir, 'ov-mini-pets-studio.png'), miniPetsStudioBuf);
+      const pixelPetPillBuf = (await petWindow.webContents.capturePage()).toPNG();
+      fs.writeFileSync(path.join(postersDir, 'ov-pixel-pet-pill.png'), pixelPetPillBuf);
+
       // Full V7 UI Redesign Visual Inspection Pack (all 13 screens!)
       if (process.argv.includes('--capture-v7')) {
         const v7Dir = path.join(logsDir, 'v7-inspection');
@@ -2379,6 +2420,28 @@ app.whenReady().then(() => {
     startPhysicsLoop();
     startDesktopAwarenessLoop();
 
+    // Register global hotkey to show & focus Mini + Pet (Alt+Win+P if available, else Alt+Shift+P)
+    const focusPetHandler = () => {
+      ensurePetVisible(true);
+      triggerPetReaction('pet');
+      if (petWindow && !petWindow.isDestroyed()) {
+        petWindow.focus();
+      }
+      openHud('agents', 'mini');
+    };
+    let regOk = false;
+    try {
+      regOk = globalShortcut.register('Alt+Super+P', focusPetHandler);
+      if (regOk) activeMiniShortcut = 'Alt+Win+P';
+    } catch {}
+    if (!regOk) {
+      try {
+        if (globalShortcut.register('Alt+Shift+P', focusPetHandler)) {
+          activeMiniShortcut = 'Alt+Shift+P';
+        }
+      } catch {}
+    }
+
     // Unified A+S+D Global Hotkey -> activates JARVIS Local Whisper Voice OS!
     startAsdChordWatcher(async () => {
       ensurePetVisible();
@@ -2437,6 +2500,7 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => {
+  try { globalShortcut.unregisterAll(); } catch {}
   if (loopTimer) clearTimeout(loopTimer);
   if (desktopCheckInterval) clearInterval(desktopCheckInterval);
   if (toastHideTimer) clearTimeout(toastHideTimer);

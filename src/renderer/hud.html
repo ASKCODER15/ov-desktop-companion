@@ -52,18 +52,23 @@
     <div id="mini-body" class="mini-body mini-only">
       <div class="mini-companion-bar">
         <img id="mini-companion-img" class="mini-companion-thumb" src="../../docs/posters/pet-kronos.png" alt="Active robot" />
+        <canvas id="mini-companion-canvas" class="mini-companion-thumb hidden" width="44" height="44" aria-hidden="true"></canvas>
         <div class="mini-companion-info">
           <div id="mini-companion-name" class="mini-companion-name">KRONOS</div>
-          <div id="mini-companion-meta" class="mini-companion-meta">Heavy Task Monolith · Bipedal Stride</div>
+          <div id="mini-companion-meta" class="mini-companion-meta">Robot Companion · 4-SLAB STRIDE</div>
         </div>
         <button id="btn-mini-announce" class="mini-btn primary" type="button" style="height:22px;padding:0 7px;font-size:9.5px" title="Have robot announce active agent &amp; timer">REPORT</button>
       </div>
 
-      <div class="char-strip" role="group" aria-label="Switch Robot Unit">
-        <button class="char-chip active" data-char="kronos" type="button">KRONOS // MONOLITH</button>
-        <button class="char-chip" data-char="aegis" type="button">AEGIS // MECH</button>
-        <button class="char-chip" data-char="optix" type="button">OPTIX // ROVER</button>
-        <button class="char-chip" data-char="orbit" type="button">ORBIT // SYNTH</button>
+      <div class="char-strip" role="region" aria-label="Switch Companion Unit" tabindex="0">
+        <button class="char-chip" data-char="bsod" type="button">BSOD</button>
+        <button class="char-chip" data-char="bit" type="button">Bit</button>
+        <button class="char-chip" data-char="dewey" type="button">Dewey</button>
+        <button class="char-chip" data-char="nullsignal" type="button">Null</button>
+        <button class="char-chip active" data-char="kronos" type="button">Kronos</button>
+        <button class="char-chip" data-char="aegis" type="button">Aegis</button>
+        <button class="char-chip" data-char="optix" type="button">Optix</button>
+        <button class="char-chip" data-char="orbit" type="button">Orbit</button>
       </div>
 
       <!-- MINI POPOVER MUSIC & DANCE TOGGLE BAR -->
@@ -415,72 +420,175 @@
         <div id="notifications-list" class="card-list"></div>
       </div>
 
-      <!-- TAB 5: STUDIO (COMPANION LIBRARY + PERSONALIZATION + COMPANION STUDIO + SETTINGS) -->
+      <!-- TAB 5: MINI & PETS STUDIO (CODEX + STITCH OBSIDIAN LINEAR UI) -->
       <div id="pane-pet" class="tab-pane">
         <div id="unresolved-char-banner" class="migration-banner hidden"></div>
 
-        <!-- Active Robot Showcase -->
-        <div class="active-showcase">
-          <div class="showcase-art-wrap">
-            <img id="studio-showcase-img" class="showcase-art" src="../../docs/posters/pet-kronos.png" alt="Selected robot preview" />
+        <!-- Codex / Stitch Header -->
+        <div class="codex-studio-head">
+          <div class="codex-head-text">
+            <h2 class="codex-studio-title">Mini &amp; Pets</h2>
+            <p class="codex-studio-sub">
+              Show and focus your pet by pressing
+              <kbd id="studio-shortcut-kbd" class="codex-kbd">Alt+Shift+P</kbd>
+            </p>
           </div>
-          <div class="showcase-meta">
-            <div class="showcase-top">
-              <span id="studio-active-label" class="showcase-name">Kronos</span>
-              <span id="studio-active-badge" class="showcase-badge">ROBOT · 4 SKINS</span>
-            </div>
-            <div id="studio-active-desc" class="showcase-desc">Articulated monolith robot engineered for heavy tasks, builds, and terminal execution.</div>
-            <div id="studio-active-move" class="showcase-caps">LOCOMOTION: BIPEDAL STRIDE</div>
+          <button id="btn-hide-mini" class="codex-ghost-btn" type="button">Hide mini</button>
+        </div>
+
+        <!-- Obsidian Hero Stage -->
+        <div class="codex-hero-stage">
+          <canvas id="studio-stage-canvas" class="codex-stage-canvas" width="150" height="108" aria-label="Animated active companion stage"></canvas>
+          <div class="codex-stage-pill" role="toolbar" aria-label="Stage mini pill preview">
+            <button id="stage-btn-chat" class="codex-stage-pill-btn" type="button" aria-label="Open Chat" title="Open OV Chat">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+            <span class="codex-stage-sep" role="separator" aria-orientation="vertical"></span>
+            <button id="stage-btn-voice" class="codex-stage-pill-btn" type="button" aria-label="Voice Command" title="Voice Command (A+S+D)">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="7" x2="8" y2="17"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg>
+            </button>
+            <span class="codex-stage-sep" role="separator" aria-orientation="vertical"></span>
+            <button id="stage-btn-mini" class="codex-stage-pill-btn" type="button" aria-label="Switch to Compact Mini" title="Switch to Compact Mini">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+          <div class="codex-stage-footer">
+            <button id="btn-stage-working" class="codex-chip-btn" type="button" aria-pressed="false" title="Toggle sitting laptop typing preview">Laptop Pose</button>
+            <button id="btn-toggle-customize" class="codex-ghost-btn" type="button" aria-expanded="false">Customize</button>
           </div>
         </div>
 
-        <!-- Robot Agent Library (Kronos, Aegis, Optix, Orbit + Custom) -->
+        <!-- My pets 3-Column Grid -->
         <div class="section">
-          <div class="section-head">
-            <span class="section-title">Robot Agent Units</span>
-            <span class="section-meta">4 Built-In Robots · Custom</span>
-          </div>
-          <div class="seg-3" role="group" aria-label="Robot Collection Filter">
-            <button class="seg-btn active" data-lib-filter="all" type="button">ALL UNITS</button>
-            <button class="seg-btn" data-lib-filter="robot" type="button">CORE ROBOTS</button>
-            <button class="seg-btn" data-lib-filter="custom" type="button">CUSTOM BOTS</button>
+          <div class="codex-grid-head">
+            <h3 class="codex-grid-title">My pets</h3>
+            <div class="codex-grid-actions">
+              <button id="btn-refresh-pets" class="codex-icon-btn" type="button" aria-label="Refresh pets" title="Refresh pets">
+                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              </button>
+              <button id="btn-create-pet" class="codex-ghost-btn" type="button">Create pet</button>
+            </div>
           </div>
 
-          <div id="lib-grid" class="lib-grid">
-            <button class="pet-card active" data-char="kronos" data-group="robot" type="button">
-              <img class="pet-card-art" src="../../docs/posters/pet-kronos.png" alt="Kronos" />
-              <div class="pet-card-body">
-                <div class="pet-card-head"><span class="pet-card-title" data-char-label="kronos">Kronos</span><span class="pet-card-skins">4 SKINS</span></div>
-                <div class="pet-card-desc">Interstellar 4-Slab Monolith</div>
-                <div class="pet-card-move">4-SLAB STRIDE</div>
+          <div id="codex-pet-grid" class="codex-pet-grid" role="group" aria-label="Choose your OV companion">
+            <button class="codex-pet-card pet-card" data-char="none" data-group="pixel" type="button" aria-pressed="false">
+              <div class="codex-card-art"><canvas class="codex-card-canvas" data-pet-sprite="none" width="76" height="64" aria-hidden="true"></canvas></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="none">None</div>
+                <div class="codex-card-desc">The lightweight OV companion</div>
               </div>
             </button>
-            <button class="pet-card" data-char="aegis" data-group="robot" type="button">
-              <img class="pet-card-art" src="../../docs/posters/pet-aegis.png" alt="Aegis" />
-              <div class="pet-card-body">
-                <div class="pet-card-head"><span class="pet-card-title" data-char-label="aegis">Aegis</span><span class="pet-card-skins">4 SKINS</span></div>
-                <div class="pet-card-desc">Bipedal Field Mech</div>
-                <div class="pet-card-move">BIPEDAL SERVO</div>
+            <button class="codex-pet-card pet-card" data-char="bit" data-group="pixel" type="button" aria-pressed="false">
+              <div class="codex-card-art"><canvas class="codex-card-canvas" data-pet-sprite="bit" width="76" height="64" aria-hidden="true"></canvas></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="bit">Bit</div>
+                <div class="codex-card-desc">The original OV companion.</div>
               </div>
             </button>
-            <button class="pet-card" data-char="optix" data-group="robot" type="button">
-              <img class="pet-card-art" src="../../docs/posters/pet-optix.png" alt="Optix" />
-              <div class="pet-card-body">
-                <div class="pet-card-head"><span class="pet-card-title" data-char-label="optix">Optix</span><span class="pet-card-skins">4 SKINS</span></div>
-                <div class="pet-card-desc">Deep Research Rover</div>
-                <div class="pet-card-move">OPTICAL SCAN</div>
+            <button class="codex-pet-card pet-card" data-char="dewey" data-group="pixel" type="button" aria-pressed="false">
+              <div class="codex-card-art"><canvas class="codex-card-canvas" data-pet-sprite="dewey" width="76" height="64" aria-hidden="true"></canvas></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="dewey">Dewey</div>
+                <div class="codex-card-desc">A calm companion for focused workspace days</div>
               </div>
             </button>
-            <button class="pet-card" data-char="orbit" data-group="robot" type="button">
-              <img class="pet-card-art" src="../../docs/posters/pet-orbit.png" alt="Orbit" />
-              <div class="pet-card-body">
-                <div class="pet-card-head"><span class="pet-card-title" data-char-label="orbit">Orbit</span><span class="pet-card-skins">4 SKINS</span></div>
-                <div class="pet-card-desc">Autonomous Synth Pod</div>
-                <div class="pet-card-move">MAGNETIC DRONE</div>
+            <button class="codex-pet-card pet-card" data-char="fireball" data-group="pixel" type="button" aria-pressed="false">
+              <div class="codex-card-art"><canvas class="codex-card-canvas" data-pet-sprite="fireball" width="76" height="64" aria-hidden="true"></canvas></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="fireball">Fireball</div>
+                <div class="codex-card-desc">A lively spark for fast shipping sprints</div>
+              </div>
+            </button>
+            <button class="codex-pet-card pet-card" data-char="hoots" data-group="pixel" type="button" aria-pressed="false">
+              <div class="codex-card-art"><canvas class="codex-card-canvas" data-pet-sprite="hoots" width="76" height="64" aria-hidden="true"></canvas></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="hoots">Hoots</div>
+                <div class="codex-card-desc">Sharp eyes for deep debugging sessions</div>
+              </div>
+            </button>
+            <button class="codex-pet-card pet-card" data-char="rocky" data-group="pixel" type="button" aria-pressed="false">
+              <div class="codex-card-art"><canvas class="codex-card-canvas" data-pet-sprite="rocky" width="76" height="64" aria-hidden="true"></canvas></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="rocky">Rocky</div>
+                <div class="codex-card-desc">Grounded and calm through heavy builds</div>
+              </div>
+            </button>
+            <button class="codex-pet-card pet-card" data-char="seedy" data-group="pixel" type="button" aria-pressed="false">
+              <div class="codex-card-art"><canvas class="codex-card-canvas" data-pet-sprite="seedy" width="76" height="64" aria-hidden="true"></canvas></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="seedy">Seedy</div>
+                <div class="codex-card-desc">Small green shoots for new ideas.</div>
+              </div>
+            </button>
+            <button class="codex-pet-card pet-card" data-char="stacky" data-group="pixel" type="button" aria-pressed="false">
+              <div class="codex-card-art"><canvas class="codex-card-canvas" data-pet-sprite="stacky" width="76" height="64" aria-hidden="true"></canvas></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="stacky">Stacky</div>
+                <div class="codex-card-desc">A balanced stack for deep work.</div>
+              </div>
+            </button>
+            <button class="codex-pet-card pet-card" data-char="bsod" data-group="pixel" type="button" aria-pressed="false">
+              <div class="codex-card-art"><canvas class="codex-card-canvas" data-pet-sprite="bsod" width="76" height="64" aria-hidden="true"></canvas></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="bsod">BSOD</div>
+                <div class="codex-card-desc">A tiny blue-screen gremlin.</div>
+              </div>
+            </button>
+            <button class="codex-pet-card pet-card" data-char="nullsignal" data-group="pixel" type="button" aria-pressed="false">
+              <div class="codex-card-art"><canvas class="codex-card-canvas" data-pet-sprite="nullsignal" width="76" height="64" aria-hidden="true"></canvas></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="nullsignal">Null Signal</div>
+                <div class="codex-card-desc">Quiet signal from the void.</div>
+              </div>
+            </button>
+            <button class="codex-pet-card pet-card" data-char="kronos" data-group="robot" type="button" aria-pressed="false">
+              <div class="codex-card-art"><img class="codex-card-img" src="../../docs/posters/pet-kronos.png" alt="Kronos" /></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="kronos">Kronos</div>
+                <div class="codex-card-desc">4-Slab heavy task monolith robot</div>
+              </div>
+            </button>
+            <button class="codex-pet-card pet-card" data-char="aegis" data-group="robot" type="button" aria-pressed="false">
+              <div class="codex-card-art"><img class="codex-card-img" src="../../docs/posters/pet-aegis.png" alt="Aegis" /></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="aegis">Aegis</div>
+                <div class="codex-card-desc">Bipedal field-engineering mech</div>
+              </div>
+            </button>
+            <button class="codex-pet-card pet-card" data-char="optix" data-group="robot" type="button" aria-pressed="false">
+              <div class="codex-card-art"><img class="codex-card-img" src="../../docs/posters/pet-optix.png" alt="Optix" /></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="optix">Optix</div>
+                <div class="codex-card-desc">Tracked deep research rover</div>
+              </div>
+            </button>
+            <button class="codex-pet-card pet-card" data-char="orbit" data-group="robot" type="button" aria-pressed="false">
+              <div class="codex-card-art"><img class="codex-card-img" src="../../docs/posters/pet-orbit.png" alt="Orbit" /></div>
+              <div class="codex-card-body">
+                <div class="codex-card-title" data-char-label="orbit">Orbit</div>
+                <div class="codex-card-desc">Zero-G autonomous synth pod</div>
               </div>
             </button>
           </div>
+          <div id="codex-custom-grid" class="codex-pet-grid hidden" style="margin-top:8px"></div>
         </div>
+
+        <!-- Collapsible Customize Drawer (Hidden by default per content-first-noise-reduction) -->
+        <div id="studio-customize-drawer" class="codex-customize-drawer hidden">
+          <div class="active-showcase">
+            <div class="showcase-art-wrap">
+              <img id="studio-showcase-img" class="showcase-art" src="../../docs/posters/pet-kronos.png" alt="Selected robot preview" />
+              <canvas id="studio-showcase-canvas" class="showcase-art hidden" width="52" height="52" aria-hidden="true"></canvas>
+            </div>
+            <div class="showcase-meta">
+              <div class="showcase-top">
+                <span id="studio-active-label" class="showcase-name">Kronos</span>
+                <span id="studio-active-badge" class="showcase-badge">ROBOT · 4 SKINS</span>
+              </div>
+              <div id="studio-active-desc" class="showcase-desc">Articulated monolith robot engineered for heavy tasks, builds, and terminal execution.</div>
+              <div id="studio-active-move" class="showcase-caps">LOCOMOTION: BIPEDAL STRIDE</div>
+            </div>
+          </div>
 
         <!-- Personalization (Skins, Nickname, Age Profile) -->
         <div class="section">
@@ -551,6 +659,7 @@
                 <div class="creator-field">
                   <label for="hc-category">Collection</label>
                   <select id="hc-category">
+                    <option value="pixel">Pixel Pet</option>
                     <option value="robot">Robot Agent</option>
                     <option value="hero">Hero Unit</option>
                     <option value="custom">Custom Unit</option>
@@ -574,6 +683,7 @@
                 <div class="creator-field">
                   <label for="hc-template">Chassis Form</label>
                   <select id="hc-template">
+                    <option value="pixel">Pixel CRT Monitor Sprite</option>
                     <option value="kronos">Kronos (4-Slab Monolith)</option>
                     <option value="aegis">Aegis (Bipedal Field Mech)</option>
                     <option value="optix">Optix (Deep Research Rover)</option>
@@ -816,6 +926,7 @@
             <div id="setup-feedback" class="setup-feedback"></div>
           </div>
         </details>
+        </div>
       </div>
     </main>
 
@@ -834,6 +945,7 @@
     </footer>
   </section>
 
+  <script src="pixelPets.js"></script>
   <script src="commands.js"></script>
   <script src="hud.js"></script>
 </body>

@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('petFishAPI', {
   setHudPinned: (pinned) => ipcRenderer.send('petfish:hud-pin', Boolean(pinned)),
   setHudMode: (mode, tab) => ipcRenderer.send('petfish:hud-mode', { mode, tab }),
   openHudTab: (tab, mode) => ipcRenderer.send('petfish:hud-open-tab', { tab, mode }),
+  toggleMiniVisible: (visible) => ipcRenderer.invoke('petfish:toggle-mini-visible', visible),
   closeToast: () => ipcRenderer.send('petfish:toast-close'),
   startSpotPicker: () => ipcRenderer.send('petfish:picker-start'),
   pickSpotResult: (x, y) => ipcRenderer.send('petfish:picker-result', { x, y }),

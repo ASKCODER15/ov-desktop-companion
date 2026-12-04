@@ -170,6 +170,8 @@ async function run() {
   console.log('\n=== 7. OV V8 4-Robot Ecosystem (Kronos 4-Slab Monolith, Aegis Mech, Optix Rover, Orbit Synth), 12 Age Combos, Single Named Voice & Per-Message Chat Delete ===');
   const os = require('os');
   const {
+    PIXEL_PET_IDS,
+    ROBOT_IDS,
     BUILTIN_HERO_IDS,
     BUILTIN_HEROES,
     AGE_PROFILES,
@@ -196,8 +198,10 @@ async function run() {
   assert.strictEqual(migKnown.settings.petNames.kronos, 'MyCustomMech');
   console.log('OK: Safe legacy migration to 4 Robot Agents verified');
 
-  // 7b. Deterministic Age-Based Personas & all 12 Robot x Age combinations (4 built-in robots x 3 age profiles)
-  assert.strictEqual(BUILTIN_HERO_IDS.length, 4);
+  // 7b. Deterministic Age-Based Personas & all 14 Companion x Age combinations (10 pixel/none + 4 robots x 3 age profiles)
+  assert.strictEqual(PIXEL_PET_IDS.length, 10);
+  assert.strictEqual(ROBOT_IDS.length, 4);
+  assert.strictEqual(BUILTIN_HERO_IDS.length, 14);
   assert.strictEqual(resolveAgeProfileId(14), '1-15');
   assert.strictEqual(resolveAgeProfileId(15), '15-30');
   assert.strictEqual(resolveAgeProfileId(29), '15-30');
@@ -212,9 +216,11 @@ async function run() {
       comboCount++;
     }
   }
-  assert.strictEqual(comboCount, 12);
+  assert.strictEqual(comboCount, 42);
+  require('../src/renderer/pixelPets');
+  assert(globalThis.OVPixelPets?.isPixelPet('bsod') && globalThis.OVPixelPets?.isPixelPet('bit'));
   assert(VOICE_CATALOG.length >= 7 && getVoiceEntry('arjun').voice === 'en-IN-PrabhatNeural');
-  console.log('OK: All 12 Robot x Age-Profile combinations (4 robots x 3 profiles) & 7 Single Named Voices verified');
+  console.log('OK: All 14 Companion x 3 Age-Profile combos (42), 9 Pixel Pets & 7 Single Named Voices verified');
 
   // 7c. All 4 Robot Movement Archetypes (stride/scout/drone) + custom archetypes + elastic squish
   const phys = new PetPhysics({ x: 0, y: 0, width: 1536, height: 864 });
